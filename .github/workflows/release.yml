@@ -80,11 +80,15 @@ jobs:
         run: |
           dotnet tool install --global wix --version 7.0.0
           wix eula accept wix7
+          wix extension add WixToolset.UI.wixext WixToolset.Util.wixext
 
       - name: Build MSI
         run: |
           mkdir -p dist
           wix build Packaging/windows/Product.wxs \
+            -ext WixToolset.UI.wixext \
+            -ext WixToolset.Util.wixext \
+            -sw1077 \
             -arch x64 \
             -d "ProductVersion=${VERSION}.0" \
             -d "PublishDir=${{ github.workspace }}\publish\win-x64" \

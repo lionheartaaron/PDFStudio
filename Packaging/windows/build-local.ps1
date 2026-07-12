@@ -19,8 +19,12 @@ if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
     dotnet tool install --global wix
 }
 wix eula accept wix7 | Out-Null
+wix extension add WixToolset.UI.wixext WixToolset.Util.wixext | Out-Null
 
 wix build (Join-Path $repoRoot "Packaging\windows\Product.wxs") `
+    -ext WixToolset.UI.wixext `
+    -ext WixToolset.Util.wixext `
+    -sw1077 `
     -arch x64 `
     -d "ProductVersion=$Version.0" `
     -d "PublishDir=$publishDir" `

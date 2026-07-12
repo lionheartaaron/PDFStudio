@@ -85,11 +85,16 @@
     <PackageReference Include="PdfSharp" Version="6.2.0" />
     <PackageReference Include="PuppeteerSharp" Version="24.40.0" />
     <PackageReference Include="SkiaSharp" Version="4.150.0" />
-    <!-- Avalonia.Skia only pulls in SkiaSharp.NativeAssets.Linux transitively, so Win32 and
-         macOS native libSkiaSharp must be referenced explicitly or those RIDs crash at runtime
-         with a DllNotFoundException the first time anything renders. -->
+    <!-- Avalonia.Skia only pulls in native SkiaSharp assets transitively, at whatever version its
+         own dependency graph picks (e.g. SkiaSharp.NativeAssets.Linux 3.119.x) rather than the
+         4.150.0 managed SkiaSharp.dll pinned above. A mismatched native/managed pair throws
+         "The version of the native libSkiaSharp library (...) is incompatible" the first time
+         anything touches SkiaSharp, so every native asset package must be pinned explicitly here
+         to match, for every RID this app ships for (Win32/macOS also need it or they'd crash at
+         runtime with a DllNotFoundException instead, since they aren't pulled in at all otherwise). -->
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.150.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.150.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.150.0" />
     <PackageReference Include="Spectre.Console" Version="0.55.2" />
     <!-- YAML frontmatter parse/serialize for the Author document's leading fenced block
          (title, PDF metadata, header/footer, page setup). -->
