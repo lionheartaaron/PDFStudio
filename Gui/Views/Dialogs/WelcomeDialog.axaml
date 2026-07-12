@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.WelcomeDialog"
+        Title="Welcome to PDFStudio"
+        Width="520" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="28" Spacing="18">
+
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="📕" FontSize="34" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Welcome to PDFStudio" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="Author beautiful PDFs from Markdown."
+                           Foreground="{DynamicResource MutedBrush}" FontSize="13" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Classes="card" Padding="16">
+            <StackPanel Spacing="8">
+                <TextBlock Text="What you can do here" Classes="section" />
+                <TextBlock Classes="hint" Text="• Write GitHub-flavored Markdown with a rich formatting toolbar" />
+                <TextBlock Classes="hint" Text="• Insert tables, code blocks, images, links and Mermaid diagrams" />
+                <TextBlock Classes="hint" Text="• Drop in page breaks and watch the live PDF preview update" />
+                <TextBlock Classes="hint" Text="• Export a polished PDF in one click" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Classes="hint"
+                   Text="Would you like to start with a ready-made example document, or a blank page?" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Start blank" Click="OnStartBlank" MinWidth="120" />
+            <Button Content="Load example" Classes="accent" Click="OnLoadExample" MinWidth="140" />
+        </StackPanel>
+    </StackPanel>
+</Window>

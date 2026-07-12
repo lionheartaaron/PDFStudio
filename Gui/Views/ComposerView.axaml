@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             x:Class="PdfStudio.Gui.Views.ComposerView"
+             x:DataType="vm:ComposerViewModel"
+             DragDrop.AllowDrop="True">
+
+    <DockPanel Margin="12">
+
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <Grid ColumnDefinitions="1.1*,Auto,1.2*,Auto,1.3*">
+
+            <!-- ═══ Sources ═══ -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Classes="section" Text="Sources" />
+                <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,6"
+                           Text="Add Markdown, images and PDFs — or drag files here. They combine top-to-bottom." />
+                <Border DockPanel.Dock="Bottom" Padding="0,8,0,0">
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="Add…" Command="{Binding AddSourcesCommand}" Margin="0,0,6,6" />
+                        <Button Classes="icon" Content="↑" Command="{Binding MoveUpCommand}" Margin="0,0,6,6" ToolTip.Tip="Move up" />
+                        <Button Classes="icon" Content="↓" Command="{Binding MoveDownCommand}" Margin="0,0,6,6" ToolTip.Tip="Move down" />
+                        <Button Content="Remove" Command="{Binding RemoveCommand}" Margin="0,0,6,6" />
+                        <Button Content="Clear" Command="{Binding ClearCommand}" Margin="0,0,0,6" />
+                    </WrapPanel>
+                </Border>
+                <Border Classes="card" Padding="4">
+                    <Panel>
+                        <ListBox Classes="rows" ItemsSource="{Binding Sources}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                                 Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="2">
+                                        <TextBlock Grid.Column="0" Text="{Binding Glyph}" FontSize="16" Margin="2,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="2" Classes="badge">
+                                            <TextBlock Text="{Binding KindLabel}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="empty" IsHitTestVisible="False" IsVisible="{Binding !HasSources}"
+                                   Text="Drag Markdown, images and PDFs here — or click “Add…”. They combine top-to-bottom." />
+                    </Panel>
+                </Border>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ═══ Metadata & Security ═══ -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Metadata" />
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="ComposerFormLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="Title" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Title, Mode=TwoWay}" PlaceholderText="Document title" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Author" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Author, Mode=TwoWay}" PlaceholderText="Author" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Subject" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Subject, Mode=TwoWay}" PlaceholderText="Subject" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="Keywords" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Keywords, Mode=TwoWay}" PlaceholderText="comma, separated, keywords" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <CheckBox Content="Encrypt the exported PDF" IsChecked="{Binding Encrypt, Mode=TwoWay}" FontWeight="SemiBold" />
+                            <StackPanel IsEnabled="{Binding Encrypt}" Margin="0,8,0,0">
+                                <Grid RowDefinitions="Auto,Auto">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ComposerFormLabel" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="User password (to open)" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding UserPassword, Mode=TwoWay}" PasswordChar="●" PlaceholderText="leave blank for none" Margin="0,0,0,6" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Owner password (full rights)" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OwnerPassword, Mode=TwoWay}" PasswordChar="●" PlaceholderText="leave blank for none" />
+                                </Grid>
+                                <CheckBox Content="AES-256 (else AES-128)" IsChecked="{Binding Aes256, Mode=TwoWay}" Margin="0,10,0,2" />
+                                <TextBlock Classes="label" Text="Deny these actions to readers" />
+                                <WrapPanel>
+                                    <CheckBox Content="Print" IsChecked="{Binding DenyPrint, Mode=TwoWay}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Copy" IsChecked="{Binding DenyCopy, Mode=TwoWay}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Modify" IsChecked="{Binding DenyModify, Mode=TwoWay}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Annotate" IsChecked="{Binding DenyAnnotate, Mode=TwoWay}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="Preview" Command="{Binding PreviewCommand}" />
+                        <Button Content="Export PDF…" Classes="accent" Command="{Binding ExportCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="3" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ═══ Preview ═══ -->
+            <DockPanel Grid.Column="4">
+                <TextBlock DockPanel.Dock="Top" Classes="section" Text="Preview" />
+                <Border Classes="canvas">
+                    <Panel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                            <ItemsControl ItemsSource="{Binding PreviewPages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="12" HorizontalAlignment="Center" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White" BoxShadow="0 2 10 0 #35000000" CornerRadius="2">
+                                            <Image Source="{Binding}" Width="330" Stretch="Uniform"
+                                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Classes="empty" IsHitTestVisible="False" IsVisible="{Binding !HasPreview}"
+                                   Text="Add sources, then click Preview to render the combined PDF here." />
+                    </Panel>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

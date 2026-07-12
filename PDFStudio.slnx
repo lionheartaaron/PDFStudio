@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PDFStudio.csproj" />
+  <Project Path="Tests/PDFStudioTests.csproj" Id="1d43238f-aa6c-4df1-b232-67fe0920e9d3" />
+</Solution>

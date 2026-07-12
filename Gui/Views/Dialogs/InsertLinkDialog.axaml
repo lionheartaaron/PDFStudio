@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.InsertLinkDialog"
+        Title="Insert"
+        Width="480" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock x:Name="Heading" Text="Insert Link" FontSize="18" FontWeight="Bold" />
+
+        <StackPanel>
+            <TextBlock x:Name="TextLabel" Text="Link text" Classes="label" />
+            <TextBox x:Name="TextBox" PlaceholderText="Text to display" />
+        </StackPanel>
+
+        <StackPanel>
+            <TextBlock x:Name="UrlLabel" Text="URL" Classes="label" />
+            <DockPanel>
+                <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Browse…"
+                        Click="OnBrowse" Margin="8,0,0,0" IsVisible="False" />
+                <TextBox x:Name="UrlBox" PlaceholderText="https://example.com" />
+            </DockPanel>
+            <TextBlock x:Name="Hint" Classes="hint" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- Image-only: optimization + display size, as a percentage of the page's text-column width. -->
+        <StackPanel x:Name="ImageOptions" IsVisible="False" Spacing="4">
+            <CheckBox x:Name="OptimizeCheck" Content="Optimize image" IsChecked="True" Margin="0,0,0,6"
+                      ToolTip.Tip="Resize very large images down to a print-friendly size (aspect ratio kept) and store them as compact WebP." />
+            <TextBlock Text="Display width" Classes="label" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <NumericUpDown x:Name="ScaleBox" Minimum="1" Maximum="100" Increment="5"
+                               Value="100" FormatString="0" Width="130" VerticalAlignment="Center" />
+                <TextBlock Text="% of page width" Classes="hint" VerticalAlignment="Center" />
+                <Button x:Name="RecommendButton" Content="Fit to page" Click="OnRecommend"
+                        VerticalAlignment="Center" ToolTip.Tip="Set the width that shows the image at its natural size, capped to the page." />
+            </StackPanel>
+            <TextBlock x:Name="SizeInfo" Classes="hint" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button x:Name="InsertButton" Content="Insert" Classes="accent" Click="OnInsert" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

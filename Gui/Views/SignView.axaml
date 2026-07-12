@@ -1,0 +1,287 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             x:Class="PdfStudio.Gui.Views.SignView"
+             x:DataType="vm:SignViewModel"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <!-- Compact flat toolbar buttons, matching the Author tab's ribbon. -->
+        <Style Selector="ToggleButton.tool">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ToggleButton.tool:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Border.sep">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="6,4" />
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}" />
+        </Style>
+        <!-- The step-through editor for a multiline text field: tall, wrapping, text starts at
+             the top rather than being vertically centred on one line. -->
+        <Style Selector="TextBox.multiline">
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Height" Value="110" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="12">
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <!-- Open bar -->
+        <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Button Grid.Column="0" Content="Open PDF…" Command="{Binding OpenCommand}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding FileLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border Classes="badge" IsVisible="{Binding HasForm}">
+                        <TextBlock Text="{Binding FormLabel}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="label" Text="Password" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Grid.Column="3" Width="140" Text="{Binding Password, Mode=TwoWay}"
+                         PasswordChar="●" PlaceholderText="if encrypted" />
+            </Grid>
+        </Border>
+
+        <!-- ═══ Guided signing: the call to action ═══ -->
+        <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8"
+                Background="{DynamicResource AccentSoftBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                IsVisible="{Binding NeedsSigning}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Column="0" Text="✍" FontSize="22" VerticalAlignment="Center" Margin="4,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SignBannerTitle}" FontWeight="Bold" FontSize="14" />
+                    <TextBlock Classes="hint" TextWrapping="Wrap"
+                               Text="Go through it field by field — fill each in or skip it — then save. Dates fill in for you." />
+                </StackPanel>
+                <Button Grid.Column="2" Content="Sign this document" Classes="accent"
+                        VerticalAlignment="Center" Command="{Binding StartSigningCommand}" />
+            </Grid>
+        </Border>
+
+        <!-- ═══ Guided signing: the current step ═══ -->
+        <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                IsVisible="{Binding SessionActive}">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding StepTitle}" FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Cancel" Command="{Binding CancelSessionCommand}" />
+                </Grid>
+                <ProgressBar Minimum="0" Maximum="1" Value="{Binding SessionProgress}" Height="5" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding StepFieldLabel}" FontWeight="SemiBold" FontSize="15"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="hint" Text="{Binding StepInstruction}" TextWrapping="Wrap" />
+
+                <!-- One editor, chosen by the kind of field the walk is on -->
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding StepIsText}"
+                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <TextBox Text="{Binding StepValue, Mode=TwoWay}"
+                             Classes.multiline="{Binding StepIsMultiline}"
+                             PlaceholderText="Type a value"
+                             MinWidth="320" MaxWidth="420" MinHeight="36" TextWrapping="Wrap" />
+                    <Button Content="Today" Command="{Binding InsertTodayCommand}"
+                            IsVisible="{Binding StepIsDate}" VerticalAlignment="Top"
+                            ToolTip.Tip="Insert today's date, in this computer's date format" />
+                </StackPanel>
+
+                <ComboBox ItemsSource="{Binding StepOptions}"
+                          SelectedItem="{Binding StepSelectedOption, Mode=TwoWay}"
+                          IsVisible="{Binding StepIsChoice}" MinWidth="240" HorizontalAlignment="Left" />
+
+                <CheckBox Content="Yes, this applies" IsChecked="{Binding StepChecked, Mode=TwoWay}"
+                          IsVisible="{Binding StepIsCheck}" />
+
+                <StackPanel Spacing="6" IsVisible="{Binding StepIsSignature}">
+                    <Border Background="White" CornerRadius="6" Height="60" MaxWidth="260"
+                            HorizontalAlignment="Left"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            IsVisible="{Binding HasSignatureImage}">
+                        <Image Source="{Binding SignaturePreview}" Stretch="Uniform" Margin="6" />
+                    </Border>
+                    <TextBlock Classes="hint" IsVisible="{Binding !HasSignatureImage}" TextWrapping="Wrap"
+                               Text="Your name will be written in the block. Draw a signature in the setup step for a handwritten look." />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                    <Button Grid.Column="0" Content="Skip" Command="{Binding SkipStepCommand}"
+                            HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Content="{Binding StepFillLabel}" Classes="accent"
+                            Command="{Binding FillStepCommand}" HorizontalAlignment="Stretch" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ Finished, not yet saved ═══ -->
+        <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8"
+                BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1"
+                IsVisible="{Binding HasUnsavedSigned}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="✓ Ready to save" FontWeight="Bold"
+                               Foreground="{DynamicResource SuccessBrush}" />
+                    <TextBlock Classes="hint" Text="Your signed document hasn't been saved yet." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Save signed PDF…" Classes="accent"
+                        VerticalAlignment="Center" Command="{Binding SaveSignedCommand}" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="330,Auto,*">
+
+            <!-- Left: actions -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10" Margin="0,0,6,0">
+
+                    <!-- Signature status of the opened file -->
+                    <Border Classes="card" IsVisible="{Binding IsSigned}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="section" Text="SIGNATURE" />
+                            <TextBlock Text="{Binding SignatureStatus}" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{DynamicResource SuccessBrush}"
+                                       IsVisible="{Binding SignatureIntact}" />
+                            <TextBlock Text="{Binding SignatureStatus}" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{DynamicResource ErrorBrush}"
+                                       IsVisible="{Binding SignatureBroken}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Place -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="PLACE ON THE PAGE" />
+                            <WrapPanel>
+                                <ToggleButton Classes="tool" x:Name="ToolSignature" Content="Signature"
+                                              Click="OnToolClick" Tag="Signature"
+                                              ToolTip.Tip="Drag a box where the signature block should appear" />
+                                <ToggleButton Classes="tool" x:Name="ToolText" Content="Text field"
+                                              Click="OnToolClick" Tag="TextField" />
+                                <ToggleButton Classes="tool" x:Name="ToolCheck" Content="Checkbox"
+                                              Click="OnToolClick" Tag="CheckBox" />
+                                <ToggleButton Classes="tool" x:Name="ToolCombo" Content="Dropdown"
+                                              Click="OnToolClick" Tag="ComboBox" />
+                                <ToggleButton Classes="tool" x:Name="ToolSigField" Content="Signature field"
+                                              Click="OnToolClick" Tag="SignatureField"
+                                              ToolTip.Tip="An empty signature field for someone else to sign later" />
+                            </WrapPanel>
+                            <TextBlock Classes="hint" Text="{Binding ToolHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Placed items -->
+                    <Border Classes="card" IsVisible="{Binding HasPlacements}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="PLACED" />
+                            <ListBox Classes="rows" ItemsSource="{Binding Placements}"
+                                     SelectedItem="{Binding SelectedPlacement, Mode=TwoWay}"
+                                     MaxHeight="150">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" />
+                                            <TextBlock Text="{Binding Summary}" Classes="hint" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button Content="Remove selected" Command="{Binding RemovePlacementCommand}"
+                                    HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Signature appearance -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="YOUR SIGNATURE" />
+                            <Border Background="White" CornerRadius="6" Height="70"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    IsVisible="{Binding HasSignatureImage}">
+                                <Image Source="{Binding SignaturePreview}" Stretch="Uniform" Margin="6" />
+                            </Border>
+                            <TextBlock Classes="hint" TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasSignatureImage}"
+                                       Text="Optional. Draw or type a signature to show inside the signed block." />
+                            <Button Content="Capture signature…" Command="{Binding CaptureSignatureCommand}"
+                                    HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Actions -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="APPLY" />
+                            <Button Content="Apply fields to the PDF" Command="{Binding ApplyFieldsCommand}"
+                                    HorizontalAlignment="Stretch" />
+                            <Button Content="Fill form…" Command="{Binding FillFormCommand}"
+                                    HorizontalAlignment="Stretch" />
+                            <Button Content="Flatten form" Command="{Binding FlattenCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    ToolTip.Tip="Burn the current values into the page so the form can no longer be edited" />
+                            <Button Content="Sign one field…" Command="{Binding SignCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <TextBlock Classes="hint" TextWrapping="Wrap"
+                                       Text="Signing appends to the file, so each signature leaves the earlier ones intact and another party can still sign their field. Use “Sign this document” above to be walked through every field." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- Right: the page -->
+            <Border Grid.Column="2" Classes="canvas">
+                <DockPanel>
+                    <!-- Page bar -->
+                    <Border DockPanel.Dock="Top" Padding="8,6" IsVisible="{Binding HasDoc}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <Button Classes="icon" Content="‹" Command="{Binding PrevPageCommand}" ToolTip.Tip="Previous page" />
+                            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="8,0" FontSize="12" />
+                            <Button Classes="icon" Content="›" Command="{Binding NextPageCommand}" ToolTip.Tip="Next page" />
+                            <Border Classes="sep" />
+                            <Button Classes="icon" Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out" />
+                            <Button Classes="icon" Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in" />
+                        </StackPanel>
+                    </Border>
+
+                    <Panel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                      Padding="12">
+                            <!-- The page image and the placement overlay share one grid cell, so the
+                                 canvas is exactly the image's size and pointer coords map 1:1. -->
+                            <Border x:Name="PageFrame" Background="White" BoxShadow="0 2 12 0 #35000000"
+                                    CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Width="{Binding PageWidth}">
+                                <Panel>
+                                    <Image Source="{Binding CurrentPageImage}" Stretch="Uniform"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                    <Canvas x:Name="Overlay" Background="Transparent" />
+                                </Panel>
+                            </Border>
+                        </ScrollViewer>
+
+                        <TextBlock Classes="empty" IsHitTestVisible="False" IsVisible="{Binding !HasDoc}"
+                                   Text="Open a PDF to fill its form, add fields, or sign it." />
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

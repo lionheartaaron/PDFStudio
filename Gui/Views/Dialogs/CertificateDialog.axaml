@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.CertificateDialog"
+        Title="Signing Certificate"
+        Width="560" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock Text="Signing Certificate" FontSize="18" FontWeight="Bold" />
+        <TextBlock Classes="hint"
+                   Text="A certificate is what proves the document came from you and has not been altered since." />
+
+        <TabControl x:Name="Tabs">
+            <!-- Use an existing certificate -->
+            <TabItem Header="Use a certificate">
+                <StackPanel Margin="0,14,0,0" Spacing="10">
+                    <TextBlock Classes="label" Text="Certificate file (.pfx / .p12)" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" x:Name="PfxPath" PlaceholderText="C:\path\to\certificate.pfx" />
+                        <Button Grid.Column="1" Content="Browse…" Click="OnBrowse" Margin="8,0,0,0" />
+                    </Grid>
+                    <TextBlock Classes="label" Text="Password" Margin="0,4,0,0" />
+                    <TextBox x:Name="PfxPassword" PasswordChar="●" />
+                </StackPanel>
+            </TabItem>
+
+            <!-- Create a new self-signed certificate -->
+            <TabItem Header="Create a new one">
+                <StackPanel Margin="0,14,0,0" Spacing="10">
+                    <TextBlock Classes="label" Text="Name to sign as" />
+                    <TextBox x:Name="NewName" PlaceholderText="Aaron Lionheart" />
+                    <TextBlock Classes="label" Text="Email (optional)" Margin="0,4,0,0" />
+                    <TextBox x:Name="NewEmail" PlaceholderText="you@example.com" />
+                    <Grid ColumnDefinitions="*,12,*" Margin="0,4,0,0">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <TextBlock Classes="label" Text="Password for the certificate" />
+                            <TextBox x:Name="NewPassword" PasswordChar="●" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Classes="label" Text="Valid for (years)" />
+                            <TextBox x:Name="NewYears" Text="5" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="10" Margin="0,6,0,0">
+                        <TextBlock TextWrapping="Wrap" FontSize="12"
+                                   Text="A certificate you create yourself is self-signed. Signatures made with it still prove the document has not been altered — but readers will show the signer as &quot;not trusted&quot; until the certificate is explicitly trusted. For signatures strangers must trust, use one issued by a certificate authority." />
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock x:Name="Problem" Classes="hint" Foreground="{DynamicResource ErrorBrush}"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Use this certificate" Classes="accent" Click="OnConfirm" MinWidth="150" />
+        </StackPanel>
+    </StackPanel>
+</Window>

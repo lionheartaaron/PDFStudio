@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.ImageDataDialog"
+        Title="Embedded Image"
+        Width="480" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock Text="Embedded Image" FontSize="18" FontWeight="Bold" />
+
+        <TextBlock Classes="hint"
+                   Text="This image travels inside the document as base64 data, so it renders in the PDF without a separate file. The editor shows it as a compact chip." />
+
+        <!-- Decoded preview of the embedded bytes (hidden when the data can't be decoded). -->
+        <Border x:Name="PreviewFrame" Classes="card" Padding="6" HorizontalAlignment="Center">
+            <Image x:Name="Preview" MaxHeight="240" MaxWidth="420"
+                   Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+
+        <TextBlock x:Name="Info" Classes="hint" HorizontalAlignment="Center" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Copy data URI" Click="OnCopy" MinWidth="110" />
+            <Button Content="Replace…" Click="OnReplace" MinWidth="100" />
+            <Button Content="Close" Classes="accent" Click="OnClose" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

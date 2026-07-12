@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             x:Class="PdfStudio.Gui.Views.OrganizeView"
+             x:DataType="vm:OrganizeViewModel">
+
+    <DockPanel Margin="12">
+
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <!-- Open bar -->
+        <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Button Grid.Column="0" Content="Open PDF…" Command="{Binding OpenCommand}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding FileLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PageCountLabel}" Classes="hint" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="label" Text="Password" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Grid.Column="3" Width="150" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" PlaceholderText="if encrypted" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="1.1*,Auto,*">
+
+            <!-- ═══ Operations ═══ -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="8">
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Rotate" />
+                            <Grid ColumnDefinitions="Auto,110,Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="label" Text="By" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding RotateChoices}" SelectedItem="{Binding RotateDegrees, Mode=TwoWay}" />
+                                <TextBlock Grid.Column="2" Classes="label" Text="Pages" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                <TextBox Grid.Column="3" Text="{Binding RotateRange, Mode=TwoWay}" PlaceholderText="all / 1-3,5" />
+                                <Button Grid.Column="4" Content="Rotate" Classes="accent" Margin="8,0,0,0" Command="{Binding RotateCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Remove pages" />
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="label" Text="Pages" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox Grid.Column="1" Text="{Binding RemoveRange, Mode=TwoWay}" PlaceholderText="3,7 or 2-5" />
+                                <Button Grid.Column="2" Content="Remove" Classes="accent" Margin="8,0,0,0" Command="{Binding RemoveCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Extract pages" />
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="label" Text="Pages" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox Grid.Column="1" Text="{Binding ExtractRange, Mode=TwoWay}" PlaceholderText="2-5,8 (order kept)" />
+                                <Button Grid.Column="2" Content="Extract" Classes="accent" Margin="8,0,0,0" Command="{Binding ExtractCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Reorder" />
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="label" Text="Order" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox Grid.Column="1" Text="{Binding ReorderOrder, Mode=TwoWay}" PlaceholderText="e.g. 3,1,2,4-" />
+                                <Button Grid.Column="2" Content="Reorder" Classes="accent" Margin="8,0,0,0" Command="{Binding ReorderCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Split" />
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="Mode" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding SplitModes}" SelectedItem="{Binding SplitMode, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Every N" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="9999" Increment="1"
+                                               Value="{Binding SplitEvery, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Ranges" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SplitRanges, Mode=TwoWay}" PlaceholderText="1-3,4-6" />
+                            </Grid>
+                            <Button Content="Split to folder…" Classes="accent" HorizontalAlignment="Right"
+                                    Margin="0,8,0,0" Command="{Binding SplitCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ═══ Preview ═══ -->
+            <Border Grid.Column="2" Classes="canvas">
+                <Panel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                        <ItemsControl ItemsSource="{Binding PreviewPages}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="12" HorizontalAlignment="Center" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" BoxShadow="0 2 10 0 #35000000" CornerRadius="2">
+                                        <Image Source="{Binding}" Width="340" Stretch="Uniform"
+                                               RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Classes="empty" IsHitTestVisible="False" IsVisible="{Binding !HasPreview}"
+                               Text="Open a PDF to see its pages here." />
+                </Panel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

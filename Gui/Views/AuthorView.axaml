@@ -1,0 +1,316 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             xmlns:ae="using:AvaloniaEdit"
+             x:Class="PdfStudio.Gui.Views.AuthorView"
+             x:DataType="vm:AuthorViewModel"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <!-- Compact toolbar button used across the formatting ribbon. -->
+        <Style Selector="Button.tool">
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <!-- Thin vertical rule separating toolbar groups. -->
+        <Style Selector="Border.sep">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="12">
+
+        <!-- ═══ Menu bar ═══ -->
+        <Menu DockPanel.Dock="Top" Margin="0,0,0,8">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" InputGesture="Ctrl+N" Command="{Binding NewCommand}" />
+                <MenuItem Header="_Open…" InputGesture="Ctrl+O" Command="{Binding OpenCommand}" />
+                <Separator />
+                <MenuItem Header="_Save" InputGesture="Ctrl+S" Command="{Binding SaveMarkdownCommand}" />
+                <MenuItem Header="Save _As…" Command="{Binding SaveAsCommand}" />
+                <MenuItem Header="_Export PDF…" InputGesture="Ctrl+E" Command="{Binding ExportPdfCommand}" />
+                <Separator />
+                <MenuItem Header="_Load Example" Command="{Binding LoadExampleCommand}" />
+                <Separator />
+                <MenuItem Header="E_xit" Tag="exit" Click="OnEditorAction" />
+            </MenuItem>
+
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Tag="undo" Click="OnEditorAction" />
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Tag="redo" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="Cu_t" InputGesture="Ctrl+X" Tag="cut" Click="OnEditorAction" />
+                <MenuItem Header="_Copy" InputGesture="Ctrl+C" Tag="copy" Click="OnEditorAction" />
+                <MenuItem Header="_Paste" InputGesture="Ctrl+V" Tag="paste" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="Select _All" InputGesture="Ctrl+A" Tag="selectall" Click="OnEditorAction" />
+            </MenuItem>
+
+            <MenuItem Header="_Insert">
+                <MenuItem Header="_Heading">
+                    <MenuItem Header="Heading _1" Tag="h1" Click="OnEditorAction" />
+                    <MenuItem Header="Heading _2" Tag="h2" Click="OnEditorAction" />
+                    <MenuItem Header="Heading _3" Tag="h3" Click="OnEditorAction" />
+                    <MenuItem Header="Heading _4" Tag="h4" Click="OnEditorAction" />
+                    <MenuItem Header="Heading _5" Tag="h5" Click="OnEditorAction" />
+                    <MenuItem Header="Heading _6" Tag="h6" Click="OnEditorAction" />
+                    <Separator />
+                    <MenuItem Header="_Paragraph (clear)" Tag="paragraph" Click="OnEditorAction" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Table…" Tag="table" Click="OnEditorAction" />
+                <MenuItem Header="_Code Block…" Tag="codeblock" Click="OnEditorAction" />
+                <MenuItem Header="_Mermaid Diagram…" Tag="mermaid" Click="OnEditorAction" />
+                <MenuItem Header="_Image…" Tag="image" Click="OnEditorAction" />
+                <MenuItem Header="_Link…" InputGesture="Ctrl+K" Tag="link" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="Form _Field…" Tag="field" Click="OnEditorAction" />
+                <MenuItem Header="Si_gnature Block…" Tag="signblock" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="_Bulleted List" Tag="ul" Click="OnEditorAction" />
+                <MenuItem Header="_Numbered List" Tag="ol" Click="OnEditorAction" />
+                <MenuItem Header="Tas_k List" Tag="task" Click="OnEditorAction" />
+                <MenuItem Header="Block_quote" Tag="quote" Click="OnEditorAction" />
+                <MenuItem Header="_Footnote" Tag="footnote" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="Horizontal _Rule" Tag="hr" Click="OnEditorAction" />
+                <MenuItem Header="Page Break" Tag="pagebreak" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="_Font Area…" Tag="font" Click="OnEditorAction" />
+                <MenuItem Header="End Font _Area" Tag="fontend" Click="OnEditorAction" />
+            </MenuItem>
+
+            <MenuItem Header="F_ormat">
+                <MenuItem Header="_Bold" InputGesture="Ctrl+B" Tag="bold" Click="OnEditorAction" />
+                <MenuItem Header="_Italic" InputGesture="Ctrl+I" Tag="italic" Click="OnEditorAction" />
+                <MenuItem Header="_Strikethrough" Tag="strike" Click="OnEditorAction" />
+                <MenuItem Header="_Highlight" Tag="highlight" Click="OnEditorAction" />
+                <MenuItem Header="Inline _Code" Tag="code" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="Su_perscript" Tag="sup" Click="OnEditorAction" />
+                <MenuItem Header="Subscrip_t" Tag="sub" Click="OnEditorAction" />
+                <MenuItem Header="Inline _Math" Tag="math" Click="OnEditorAction" />
+            </MenuItem>
+
+            <MenuItem Header="_Document">
+                <MenuItem Header="_Style…" Command="{Binding EditStyleCommand}" />
+                <MenuItem Header="_Header &amp; Footer…" Command="{Binding EditHeaderFooterCommand}" />
+                <MenuItem Header="_Metadata…" Command="{Binding EditMetadataCommand}" />
+                <Separator />
+                <MenuItem Header="_Digital Signature…" Command="{Binding ConfigureSigningCommand}" />
+                <Separator />
+                <MenuItem Header="_Export PDF…" InputGesture="Ctrl+E" Command="{Binding ExportPdfCommand}" />
+            </MenuItem>
+
+            <MenuItem Header="_View">
+                <MenuItem Header="Word _Wrap" InputGesture="Alt+Z"
+                          ToggleType="CheckBox" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
+            </MenuItem>
+
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Load Example" Command="{Binding LoadExampleCommand}" />
+                <Separator />
+                <MenuItem Header="_Markdown Guide" Tag="guide" Click="OnEditorAction" />
+                <MenuItem Header="Mermaid _Reference" Tag="mermaidhelp" Click="OnEditorAction" />
+                <Separator />
+                <MenuItem Header="_About PDFStudio" Tag="about" Click="OnEditorAction" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Status bar (Save / Open / Export feedback and errors) -->
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <Grid ColumnDefinitions="*,Auto,*">
+
+            <!-- ═══ Editor ═══ -->
+            <DockPanel Grid.Column="0">
+
+                <!-- Document actions -->
+                <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,8">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Left">
+                            <Button Content="New" Command="{Binding NewCommand}" HotKey="Ctrl+N" ToolTip.Tip="New document (Ctrl+N)" />
+                            <Button Content="Open…" Command="{Binding OpenCommand}" HotKey="Ctrl+O" ToolTip.Tip="Open Markdown (Ctrl+O)" />
+                            <Button Content="Save" Command="{Binding SaveMarkdownCommand}" HotKey="Ctrl+S" ToolTip.Tip="Save Markdown (Ctrl+S)" />
+                            <Button ToolTip.Tip="Header/footer &amp; metadata">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="Document" />
+                                    <TextBlock Text="▾" FontSize="9" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout>
+                                        <MenuItem Header="Style…" Command="{Binding EditStyleCommand}" />
+                                        <MenuItem Header="Header &amp; Footer…" Command="{Binding EditHeaderFooterCommand}" />
+                                        <MenuItem Header="Metadata…" Command="{Binding EditMetadataCommand}" />
+                                        <MenuItem Header="Digital Signature…" Command="{Binding ConfigureSigningCommand}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button Content="Export PDF…" Classes="accent" Command="{Binding ExportPdfCommand}" HotKey="Ctrl+E" ToolTip.Tip="Export to PDF (Ctrl+E)" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                            <!-- Signing is configured up front but applied at export, so say so here. -->
+                            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="8,2"
+                                    VerticalAlignment="Center" IsVisible="{Binding WillSign}"
+                                    ToolTip.Tip="Configured in Document → Digital Signature">
+                                <TextBlock Text="{Binding SigningLabel}" FontSize="11"
+                                           Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Text="{Binding FileLabel}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <TextBlock Text="●" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                                       IsVisible="{Binding IsDirty}" ToolTip.Tip="Unsaved changes" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- ═══ Formatting ribbon ═══ -->
+                <Border DockPanel.Dock="Top" Classes="card" Padding="6,4" Margin="0,0,0,8">
+                    <WrapPanel Orientation="Horizontal">
+                        <!-- Inline emphasis -->
+                        <Button Classes="tool" Content="B" FontWeight="Bold" Tag="bold" Click="OnEditorAction" ToolTip.Tip="Bold (Ctrl+B)" />
+                        <Button Classes="tool" Content="I" FontStyle="Italic" Tag="italic" Click="OnEditorAction" ToolTip.Tip="Italic (Ctrl+I)" />
+                        <Button Classes="tool" Content="S̶" Tag="strike" Click="OnEditorAction" ToolTip.Tip="Strikethrough" />
+                        <Button Classes="tool" Content="==" Tag="highlight" Click="OnEditorAction" ToolTip.Tip="Highlight" />
+                        <Button Classes="tool" Content="&lt;/&gt;" FontFamily="Cascadia Code,Consolas,monospace" Tag="code" Click="OnEditorAction" ToolTip.Tip="Inline code" />
+
+                        <Border Classes="sep" />
+
+                        <!-- Headings -->
+                        <Button Classes="tool" ToolTip.Tip="Heading">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <TextBlock Text="H" FontWeight="Bold" />
+                                <TextBlock Text="▾" FontSize="9" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="Heading 1" Tag="h1" Click="OnEditorAction" />
+                                    <MenuItem Header="Heading 2" Tag="h2" Click="OnEditorAction" />
+                                    <MenuItem Header="Heading 3" Tag="h3" Click="OnEditorAction" />
+                                    <MenuItem Header="Heading 4" Tag="h4" Click="OnEditorAction" />
+                                    <MenuItem Header="Heading 5" Tag="h5" Click="OnEditorAction" />
+                                    <MenuItem Header="Heading 6" Tag="h6" Click="OnEditorAction" />
+                                    <Separator />
+                                    <MenuItem Header="Paragraph (clear)" Tag="paragraph" Click="OnEditorAction" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+
+                        <!-- Lists & quote -->
+                        <Button Classes="tool" Content="•" Tag="ul" Click="OnEditorAction" ToolTip.Tip="Bulleted list" />
+                        <Button Classes="tool" Content="1." Tag="ol" Click="OnEditorAction" ToolTip.Tip="Numbered list" />
+                        <Button Classes="tool" Content="✓" Tag="task" Click="OnEditorAction" ToolTip.Tip="Task list" />
+                        <Button Classes="tool" Content="❝" Tag="quote" Click="OnEditorAction" ToolTip.Tip="Blockquote" />
+
+                        <Border Classes="sep" />
+
+                        <!-- Block inserts -->
+                        <Button Classes="tool" Content="🔗 Link" Tag="link" Click="OnEditorAction" ToolTip.Tip="Insert link (Ctrl+K)" />
+                        <Button Classes="tool" Content="🖼 Image" Tag="image" Click="OnEditorAction" ToolTip.Tip="Insert image" />
+                        <Button Classes="tool" Content="▦ Table" Tag="table" Click="OnEditorAction" ToolTip.Tip="Insert table" />
+                        <Button Classes="tool" Content="{}{ } Code" Tag="codeblock" Click="OnEditorAction" ToolTip.Tip="Insert code block" />
+                        <Button Classes="tool" Content="◆ Diagram" Tag="mermaid" Click="OnEditorAction" ToolTip.Tip="Insert Mermaid diagram" />
+                        <Button Classes="tool" Content="―" Tag="hr" Click="OnEditorAction" ToolTip.Tip="Horizontal rule" />
+
+                        <Border Classes="sep" />
+
+                        <!-- Form fields: real, fillable AcroForm fields in the exported PDF -->
+                        <Button Classes="tool" ToolTip.Tip="Insert a fillable form field">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="▭ Field" />
+                                <TextBlock Text="▾" FontSize="9" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="Text field…" Tag="field" Click="OnEditorAction" />
+                                    <MenuItem Header="Text area…" Tag="fieldarea" Click="OnEditorAction" />
+                                    <MenuItem Header="Checkbox…" Tag="fieldcheck" Click="OnEditorAction" />
+                                    <MenuItem Header="Dropdown…" Tag="fieldchoice" Click="OnEditorAction" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Classes="tool" Content="✍ Signature" Tag="signblock" Click="OnEditorAction"
+                                ToolTip.Tip="Insert a signature block — where a digital signature is drawn" />
+
+                        <Border Classes="sep" />
+
+                        <!-- Page break -->
+                        <Button Classes="tool" Content="⤓ Page break" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
+                                Tag="pagebreak" Click="OnEditorAction" ToolTip.Tip="Insert a page break — the PDF continues on a new page" />
+
+                        <Border Classes="sep" />
+
+                        <!-- Font area -->
+                        <Button Classes="tool" Content="🅰 Font" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
+                                Tag="font" Click="OnEditorAction" ToolTip.Tip="Start a font area — override the body font from here to the next marker" />
+                        <Button Classes="tool" Content="End font" Tag="fontend" Click="OnEditorAction" ToolTip.Tip="End the current font area" />
+                    </WrapPanel>
+                </Border>
+
+                <Border Classes="card" Padding="0" ClipToBounds="True">
+                    <!-- AvaloniaEdit code editor. Text is synced to the view model's
+                         MarkdownText in code-behind; TextMate provides Markdown syntax
+                         highlighting (VS Code Light+/Dark+ themes, following the app theme). -->
+                    <ae:TextEditor x:Name="Editor"
+                                   FontFamily="Cascadia Code,Consolas,Menlo,monospace" FontSize="13"
+                                   ShowLineNumbers="True" WordWrap="{Binding WordWrap}"
+                                   HorizontalScrollBarVisibility="Auto"
+                                   VerticalScrollBarVisibility="Auto"
+                                   Padding="10,8" />
+                </Border>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent"
+                          ResizeDirection="Columns" HorizontalAlignment="Center" />
+
+            <!-- ═══ Live PDF preview ═══ -->
+            <DockPanel Grid.Column="2">
+                <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,8">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Left" VerticalAlignment="Center">
+                            <Button Content="⟳ Render now" Command="{Binding RenderNowCommand}" HotKey="F5" ToolTip.Tip="Re-render the preview now (F5)" />
+                            <Button Classes="icon" Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out" />
+                            <Button Classes="icon" Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in" />
+                            <ProgressBar IsIndeterminate="True" Width="90" Height="4"
+                                         IsVisible="{Binding IsRendering}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding PreviewStatus}" Classes="hint" DockPanel.Dock="Right"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" />
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="canvas">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="14">
+                        <ItemsControl ItemsSource="{Binding PreviewPages}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="14" HorizontalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" HorizontalAlignment="Center"
+                                            BoxShadow="0 3 14 0 #40000000" CornerRadius="2">
+                                        <Image Source="{Binding}"
+                                               Width="{Binding #Root.DataContext.PageWidth}"
+                                               Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

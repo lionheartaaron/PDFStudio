@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             xmlns:conv="clr-namespace:PdfStudio.Gui.Converters"
+             x:Class="PdfStudio.Gui.Views.ConverterView"
+             x:DataType="vm:ConverterViewModel">
+
+    <DockPanel Margin="12">
+
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <Grid ColumnDefinitions="1.3*,Auto,*">
+
+            <!-- ═══ Images → PDF ═══ -->
+            <Border Grid.Column="0" Classes="card">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="section" Text="🖼  Images → PDF" />
+                    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,8"
+                               Text="One image per page, aspect preserved. Reorder before converting." />
+
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                        <Button Content="Add images…" Command="{Binding AddImagesCommand}" />
+                        <Button Content="Add folder…" Command="{Binding AddImageFolderCommand}" />
+                        <Button Classes="icon" Content="↑" Command="{Binding MoveImageUpCommand}" ToolTip.Tip="Move up" />
+                        <Button Classes="icon" Content="↓" Command="{Binding MoveImageDownCommand}" ToolTip.Tip="Move down" />
+                        <Button Content="Remove" Command="{Binding RemoveImageCommand}" />
+                        <Button Content="Clear" Command="{Binding ClearImagesCommand}" />
+                    </StackPanel>
+
+                    <!-- Options -->
+                    <Border DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" >
+                                <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="Page size" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Classes="label" Text="Orientation" VerticalAlignment="Center" Margin="12,0,8,0" />
+                                <ComboBox Grid.Row="0" Grid.Column="3" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Fit" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding FitModes}" SelectedItem="{Binding FitMode, Mode=TwoWay}" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+                                <TextBlock Grid.Column="0" Classes="label" Text="Margin" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="72" Value="{Binding Margin, Mode=TwoWay}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Margin, StringFormat='{}{0:0} pt'}" VerticalAlignment="Center" Width="46" TextAlignment="Right" />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="label" Text="JPEG quality" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <Slider Grid.Column="1" Minimum="1" Maximum="100" Value="{Binding JpegQuality, Mode=TwoWay}" />
+                                <TextBlock Grid.Column="2" Text="{Binding JpegQuality}" VerticalAlignment="Center" Width="46" TextAlignment="Right" />
+                            </Grid>
+
+                            <Button Content="Convert to PDF…" Classes="accent" HorizontalAlignment="Right"
+                                    Margin="0,8,0,0" Command="{Binding ConvertImagesCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Image list -->
+                    <Border Background="{DynamicResource CanvasBrush}" CornerRadius="8" Padding="2">
+                        <Panel>
+                            <ListBox Classes="rows" ItemsSource="{Binding Images}" SelectedIndex="{Binding SelectedImageIndex, Mode=TwoWay}"
+                                     Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <TextBlock Grid.Column="0" Text="🖼" Margin="2,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                       Text="{Binding Converter={x:Static conv:AppConverters.FileName}}"
+                                                       ToolTip.Tip="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Classes="empty" IsHitTestVisible="False" IsVisible="{Binding !HasImages}"
+                                       Text="Add images or a folder to build a PDF — one image per page." />
+                        </Panel>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ═══ Markdown → PDF ═══ -->
+            <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="📝  Markdown → PDF" />
+                    <TextBlock Classes="hint" Margin="0,0,0,8"
+                               Text="A styled, print-ready PDF with syntax highlighting and mermaid diagrams. For live editing, use the Author tab." />
+                    <TextBlock Classes="label" Text="Markdown file" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" Text="{Binding MarkdownPath, Mode=TwoWay}" PlaceholderText="Choose a .md file…" />
+                        <Button Grid.Column="1" Content="Browse…" Margin="6,0,0,0" Command="{Binding BrowseMarkdownCommand}" />
+                    </Grid>
+                    <Button Content="Render to PDF…" Classes="accent" HorizontalAlignment="Right"
+                            Margin="0,12,0,0" Command="{Binding ConvertMarkdownCommand}" />
+                    <TextBlock Classes="hint" Margin="0,10,0,0"
+                               Text="The first render downloads a private Chromium build (~150 MB) once." />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PDFStudio
+Comment=Convert, merge, split, sign and author PDFs
+Exec=pdfstudio
+Icon=pdfstudio
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=pdfstudio

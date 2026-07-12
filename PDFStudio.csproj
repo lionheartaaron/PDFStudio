@@ -1,0 +1,111 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Windows-subsystem build: no console window is auto-created at startup, so a no-args
+         (double-click) launch goes straight to the desktop UI with nothing flashing behind it.
+         Program.Main attaches/allocates a console itself for the CLI paths that need one. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>pdfstudio</AssemblyName>
+    <RootNamespace>PdfStudio</RootNamespace>
+    <AssemblyTitle>PDFStudio — a PDF toolkit (CLI + desktop UI)</AssemblyTitle>
+    <Description>A beautiful toolkit for PDFs: convert, merge, split, extract, rotate, reorder, edit metadata, encrypt/decrypt, watermark, N-up, and inspect — as a command-line tool and an Avalonia desktop app.</Description>
+    <Product>PDFStudio</Product>
+    <Authors>Aaron Lionheart</Authors>
+    <Version>1.0.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- Without this, the SDK appends "+<git-commit-sha>" to InformationalVersion, which the
+         About dialog reads to show the version — a raw commit hash means nothing to a normal user. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <!-- Avalonia UI -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Windows-only: embeds this as the .exe's file icon (Explorer, taskbar, Alt-Tab).
+         Ignored by the SDK on other platforms, so it's safe to leave set everywhere.
+         The same file is also loaded at runtime as the window/dock icon — see MainWindow.axaml. -->
+    <ApplicationIcon>Icons\favicon.ico</ApplicationIcon>
+    <!-- Use reflection bindings by default: markup binds resolve at runtime, so a stray
+         binding never breaks the build. Views still opt into compiled bindings where wanted. -->
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tests/ is its own project (PDFStudioTests.csproj) nested under this one; without this,
+         the default item glob below also compiles its sources (and xunit attributes) into this
+         assembly, which doesn't reference xunit. -->
+    <Compile Remove="Tests\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shipped as the Author tab's starter document (loaded at runtime from the
+         assembly manifest). LogicalName fixes the resource name so the lookup in
+         AuthorViewModel stays stable regardless of root namespace. -->
+    <EmbeddedResource Include="sample.md" LogicalName="sample.md" />
+
+    <!-- Bundled OFL fonts for the built-in document styles (and the Author font picker).
+         LogicalName = bare filename so FontAssets can look them up by "Lora.ttf" etc.,
+         independent of the root namespace / folder. See Assets/Fonts/README.md. -->
+    <EmbeddedResource Include="Assets\Fonts\*.ttf">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <!-- The same TTFs, also exposed to Avalonia as avares:// assets, so the font picker can
+         preview each bundled family in its own face (e.g. avares://pdfstudio/Assets/Fonts/Lora.ttf#Lora).
+         The manifest copy above feeds the PDF pipeline (headless, no Avalonia); this copy feeds
+         the desktop preview. A few extra MB in-binary — trivial next to the bundled Chromium. -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+
+    <!-- App icon, exposed as avares://pdfstudio/Icons/favicon.ico for MainWindow's Icon.
+         Avalonia decodes .ico via Skia at runtime, so this is the same icon on every OS
+         (Windows/Linux window & taskbar icon; the exe's own icon comes from ApplicationIcon above). -->
+    <AvaloniaResource Include="Icons\favicon.ico" />
+    <!-- Same logo as a plain PNG, for places that need an Image rather than a WindowIcon
+         (e.g. the About dialog). -->
+    <AvaloniaResource Include="Icons\android-chrome-192x192.png" />
+
+    <!-- Starter documents for the Author "New" dialog's template gallery. LogicalName = bare
+         filename so TemplateCatalog can read them by "report.md" etc. -->
+    <EmbeddedResource Include="Templates\*.md">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+
+    <!-- Bundled syntax highlighter, served locally instead of fetched from cdnjs on every
+         render. LogicalName = bare filename so HighlightAssets can look them up directly.
+         See Assets/Highlight/README.md. -->
+    <EmbeddedResource Include="Assets\Highlight\*.min.js;Assets\Highlight\*.min.css">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.1.3" />
+    <PackageReference Include="PdfSharp" Version="6.2.0" />
+    <PackageReference Include="PuppeteerSharp" Version="24.40.0" />
+    <PackageReference Include="SkiaSharp" Version="4.150.0" />
+    <!-- Avalonia.Skia only pulls in SkiaSharp.NativeAssets.Linux transitively, so Win32 and
+         macOS native libSkiaSharp must be referenced explicitly or those RIDs crash at runtime
+         with a DllNotFoundException the first time anything renders. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.150.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.150.0" />
+    <PackageReference Include="Spectre.Console" Version="0.55.2" />
+    <!-- YAML frontmatter parse/serialize for the Author document's leading fenced block
+         (title, PDF metadata, header/footer, page setup). -->
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+
+    <!-- Desktop UI -->
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
+    <!-- Code editor for the Author tab: AvalonEdit port + TextMate (VS Code grammars/themes)
+         for Markdown syntax highlighting and a robust, rope-backed editing surface. -->
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="AvaloniaEdit.TextMate" Version="12.0.0" />
+    <!-- PDFium-backed rasteriser: renders generated PDFs to bitmaps for the live preview. -->
+    <PackageReference Include="Docnet.Core" Version="2.6.0" />
+  </ItemGroup>
+
+</Project>

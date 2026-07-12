@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.ExportPdfDialog"
+        Title="Export PDF"
+        Width="520" MaxHeight="760" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="Export PDF" FontSize="18" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,12"
+                   Text="Confirm the document's metadata and page setup, and optionally password-protect the PDF. Metadata and page setup are saved to the document; passwords are used for this export only." />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Export…" Classes="accent" Click="OnExport" MinWidth="120" />
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8">
+
+                <!-- Metadata -->
+                <Border Classes="card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="section" Text="Metadata" />
+                        <TextBlock Classes="label" Text="Title" />
+                        <TextBox x:Name="TitleBox" PlaceholderText="Document title" />
+                        <TextBlock Classes="label" Text="Author" />
+                        <TextBox x:Name="AuthorBox" PlaceholderText="Author" />
+                        <TextBlock Classes="label" Text="Subject" />
+                        <TextBox x:Name="SubjectBox" PlaceholderText="Subject" />
+                        <TextBlock Classes="label" Text="Keywords" />
+                        <TextBox x:Name="KeywordsBox" PlaceholderText="comma, separated, keywords" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Page setup -->
+                <Border Classes="card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="section" Text="Page setup" />
+                        <Grid ColumnDefinitions="*,1.6*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="Paper size" />
+                                <ComboBox x:Name="SizeBox" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem>A4</ComboBoxItem>
+                                    <ComboBoxItem>Letter</ComboBoxItem>
+                                    <ComboBoxItem>Legal</ComboBoxItem>
+                                    <ComboBoxItem>A3</ComboBoxItem>
+                                    <ComboBoxItem>A5</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="label" Text="Margins" />
+                                <TextBox x:Name="MarginBox" PlaceholderText="18mm 20mm" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="hint" Margin="0,4,0,0"
+                                   Text="Margins: one value (all sides), two (vertical horizontal), or four (top right bottom left)." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Digital signature -->
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="section" Text="Digital signature" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="SigningLabel" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="SigningHint" Classes="hint" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button x:Name="SignClearButton" Content="Don't sign" Click="OnClearSigning" IsVisible="False" />
+                                <Button x:Name="SignButton" Content="Sign…" Click="OnConfigureSigning" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Security. A signed PDF cannot also be encrypted: encrypting rewrites the very
+                     bytes the signature covers, so the two are mutually exclusive by construction. -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <CheckBox x:Name="EncryptBox" Content="Password-protect the PDF" FontWeight="SemiBold"
+                                  IsCheckedChanged="OnEncryptChanged" />
+                        <TextBlock x:Name="EncryptBlocked" Classes="hint" TextWrapping="Wrap" IsVisible="False"
+                                   Margin="0,4,0,0"
+                                   Text="Not available while the document is being signed — encrypting would rewrite the bytes the signature covers and break it." />
+                        <StackPanel IsEnabled="{Binding #EncryptBox.IsChecked}" Margin="0,4,0,0" Spacing="2">
+                            <TextBlock Classes="label" Text="User password (to open)" />
+                            <TextBox x:Name="UserPwBox" PasswordChar="●" PlaceholderText="leave blank for none" />
+                            <TextBlock Classes="label" Text="Owner password (full rights)" />
+                            <TextBox x:Name="OwnerPwBox" PasswordChar="●" PlaceholderText="leave blank for none" />
+                            <CheckBox x:Name="Aes256Box" Content="AES-256 (else AES-128)" Margin="0,6,0,2" />
+                            <TextBlock Classes="label" Text="Deny these actions to readers" />
+                            <WrapPanel>
+                                <CheckBox x:Name="DenyPrintBox" Content="Print" Margin="0,0,12,0" />
+                                <CheckBox x:Name="DenyCopyBox" Content="Copy" Margin="0,0,12,0" />
+                                <CheckBox x:Name="DenyModifyBox" Content="Modify" Margin="0,0,12,0" />
+                                <CheckBox x:Name="DenyAnnotateBox" Content="Annotate" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <CheckBox x:Name="OpenAfterBox" Content="Open the PDF after exporting" Margin="2,0,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

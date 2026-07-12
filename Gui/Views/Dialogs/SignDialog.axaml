@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.SignDialog"
+        Title="Sign Document"
+        Width="600" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock Text="Sign Document" FontSize="18" FontWeight="Bold" />
+        <TextBlock Classes="hint"
+                   Text="Applies a standard PDF digital signature (adbe.pkcs7.detached) — the same one Acrobat validates. Any later change to the document breaks it." />
+
+        <!-- ═══ Who you are ═══
+             Signing should not begin with a certificate hunt. If an identity is already set up we
+             just show it; if not, one button creates one. -->
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="SIGNING AS" />
+
+                <!-- Set up: shown only the first time -->
+                <StackPanel x:Name="SetupPanel" Spacing="8">
+                    <TextBlock Classes="hint" TextWrapping="Wrap"
+                               Text="You don't have a signing identity yet. Create one and it's remembered — signing is one click from now on. Windows will ask once whether to trust it on this computer, so your own signatures show as valid here." />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" x:Name="SetupName" PlaceholderText="Your name" />
+                        <Button Grid.Column="1" Classes="accent" Content="Create my signing ID" Click="OnCreateIdentity" />
+                    </Grid>
+
+                    <!-- Sign with a digital ID already on this computer (the ones Acrobat uses). If
+                         the OS trusts it, the signature shows as valid with no further setup. -->
+                    <StackPanel x:Name="InstalledPanel" Spacing="4" IsVisible="False">
+                        <TextBlock Classes="hint" Text="…or use a digital ID already on this computer:" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <ComboBox Grid.Column="0" x:Name="InstalledIds" HorizontalAlignment="Stretch" />
+                            <Button Grid.Column="1" Content="Use" Click="OnUseInstalledId" />
+                        </Grid>
+                    </StackPanel>
+
+                    <Button Content="Use a certificate file instead…" Click="OnChooseCert"
+                            Background="Transparent" Padding="0" HorizontalAlignment="Left"
+                            Foreground="{DynamicResource AccentBrush}" />
+                </StackPanel>
+
+                <!-- Established identity -->
+                <Grid x:Name="IdentityPanel" ColumnDefinitions="*,Auto" IsVisible="False">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="SignerLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="SignerSource" Classes="hint" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Change…" Click="OnChooseCert" VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Only for an imported certificate that is password-protected: we never store this. -->
+                <StackPanel x:Name="PasswordPanel" Spacing="4" IsVisible="False">
+                    <TextBlock Classes="label" Text="Certificate password" />
+                    <TextBox x:Name="CertPassword" PasswordChar="•" />
+                    <TextBlock Classes="hint" Text="Asked every time — the password is never saved." />
+                </StackPanel>
+
+                <TextBlock x:Name="TrustNote" Classes="hint" TextWrapping="Wrap" IsVisible="False" />
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ Why ═══ -->
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="DETAILS (OPTIONAL)" />
+                <TextBlock Classes="label" Text="Reason" />
+                <TextBox x:Name="Reason" PlaceholderText="e.g. I approve this document" />
+                <TextBlock Classes="label" Text="Location" Margin="0,4,0,0" />
+                <TextBox x:Name="Location" PlaceholderText="e.g. London, UK" />
+                <TextBlock Classes="label" Text="Contact" Margin="0,4,0,0" />
+                <TextBox x:Name="Contact" PlaceholderText="e.g. you@example.com" />
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ How it looks ═══ -->
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="APPEARANCE" />
+                <CheckBox x:Name="Visible" Content="Show a visible signature block on the page" IsChecked="True" />
+                <TextBlock x:Name="PlacementNote" Classes="hint" TextWrapping="Wrap" />
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Button Grid.Column="0" x:Name="CaptureButton" Content="Draw signature…" Click="OnCapture"
+                            VerticalAlignment="Center" />
+                    <Border Grid.Column="1" x:Name="SignaturePreviewBox" Background="White"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="4" Height="52" IsVisible="False">
+                        <Image x:Name="SignaturePreview" Stretch="Uniform" Margin="4" />
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ Timestamp ═══ -->
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="TIMESTAMP" />
+                <CheckBox x:Name="UseTsa" Content="Add a trusted timestamp (needs internet)" />
+                <TextBox x:Name="TsaUrl" Text="http://timestamp.digicert.com"
+                         IsEnabled="{Binding #UseTsa.IsChecked}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Without one, the signing time comes from this computer's clock. A timestamp has an independent authority vouch for when it was signed." />
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="Problem" Classes="hint" Foreground="{DynamicResource ErrorBrush}"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button x:Name="SignButton" Content="Sign" Classes="accent" Click="OnSign" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

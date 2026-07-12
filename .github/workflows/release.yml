@@ -1,0 +1,306 @@
+name: Release
+
+# Push a tag like "v1.2.0" to build and publish installers for Windows (MSI), Linux
+# (.deb + AppImage) and macOS (.dmg, arm64 + x64) as a GitHub Release. macOS builds are
+# NOT code-signed or notarized, so Gatekeeper will require a right-click > Open the
+# first time (or `xattr -cr PDFStudio.app`).
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # never cancel a release build/upload mid-flight
+
+permissions:
+  contents: read # default for every job; only the release job elevates to write
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  verify-tag-on-main:
+    # A `v*` tag is just a ref — git doesn't tie it to any branch, so pushing one from a
+    # feature branch or develop would trigger this workflow just the same. Gitflow here
+    # always tags main (see RELEASING.md), so refuse to build/publish anything if the
+    # tagged commit isn't actually reachable from main: catches a tag cut from the wrong
+    # branch before it ships instead of after.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # need full history for the ancestry check below, not just the tag commit
+
+      - name: Confirm tag points at a commit on main
+        run: |
+          git fetch origin main --quiet
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME (commit $GITHUB_SHA) is not reachable from main. Releases must be tagged from main — see RELEASING.md."
+            exit 1
+          fi
+
+  windows:
+    needs: verify-tag-on-main
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Compute version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Publish self-contained win-x64
+        run: |
+          dotnet publish PDFStudio.csproj -c Release -r win-x64 --self-contained true \
+            -p:Version=${VERSION} -o publish/win-x64
+
+      - name: Build portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $staging = "portable/PDFStudio"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+          Copy-Item -Path "publish/win-x64/*" -Destination $staging -Recurse
+          Compress-Archive -Path $staging -DestinationPath "dist/PDFStudio-$env:VERSION-win-x64-portable.zip"
+
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 7.0.0
+          wix eula accept wix7
+
+      - name: Build MSI
+        run: |
+          mkdir -p dist
+          wix build Packaging/windows/Product.wxs \
+            -arch x64 \
+            -d "ProductVersion=${VERSION}.0" \
+            -d "PublishDir=${{ github.workspace }}\publish\win-x64" \
+            -d "RepoRoot=${{ github.workspace }}" \
+            -out "dist/PDFStudio-${VERSION}-win-x64.msi"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.msi
+            dist/*.zip
+
+  linux:
+    needs: verify-tag-on-main
+    # Pinned older than ubuntu-latest: the .deb/AppImage should run on hosts with an
+    # older glibc than whatever ships on the build box, so build on the oldest LTS
+    # GitHub still offers rather than the newest. GitHub begins deprecating this image
+    # 2026-09-17 (unsupported by 2027-04-17) — bump to whatever LTS replaces it before then.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Compute version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Publish self-contained linux-x64
+        run: |
+          dotnet publish PDFStudio.csproj -c Release -r linux-x64 --self-contained true \
+            -p:Version=${VERSION} -o publish/linux-x64
+
+      - name: Build .deb
+        run: |
+          set -e
+          ROOT=pkgroot
+          rm -rf "$ROOT"
+          mkdir -p "$ROOT/DEBIAN"
+          mkdir -p "$ROOT/usr/lib/pdfstudio"
+          mkdir -p "$ROOT/usr/bin"
+          mkdir -p "$ROOT/usr/share/applications"
+          mkdir -p "$ROOT/usr/share/icons/hicolor/16x16/apps"
+          mkdir -p "$ROOT/usr/share/icons/hicolor/32x32/apps"
+          mkdir -p "$ROOT/usr/share/icons/hicolor/192x192/apps"
+          mkdir -p "$ROOT/usr/share/icons/hicolor/512x512/apps"
+
+          cp -r publish/linux-x64/* "$ROOT/usr/lib/pdfstudio/"
+          chmod +x "$ROOT/usr/lib/pdfstudio/pdfstudio"
+          ln -s /usr/lib/pdfstudio/pdfstudio "$ROOT/usr/bin/pdfstudio"
+
+          cp Packaging/linux/pdfstudio.desktop "$ROOT/usr/share/applications/"
+          cp Icons/favicon-16x16.png "$ROOT/usr/share/icons/hicolor/16x16/apps/pdfstudio.png"
+          cp Icons/favicon-32x32.png "$ROOT/usr/share/icons/hicolor/32x32/apps/pdfstudio.png"
+          cp Icons/android-chrome-192x192.png "$ROOT/usr/share/icons/hicolor/192x192/apps/pdfstudio.png"
+          cp Icons/android-chrome-512x512.png "$ROOT/usr/share/icons/hicolor/512x512/apps/pdfstudio.png"
+
+          sed -e "s/__VERSION__/${VERSION}/" -e "s/__ARCH__/amd64/" \
+            Packaging/linux/debian/control.template > "$ROOT/DEBIAN/control"
+          cp Packaging/linux/debian/postinst "$ROOT/DEBIAN/postinst"
+          cp Packaging/linux/debian/postrm "$ROOT/DEBIAN/postrm"
+          chmod 0755 "$ROOT/DEBIAN" "$ROOT/DEBIAN/postinst" "$ROOT/DEBIAN/postrm"
+          chmod 0644 "$ROOT/DEBIAN/control"
+
+          mkdir -p dist
+          dpkg-deb --build --root-owner-group "$ROOT" "dist/PDFStudio-${VERSION}-linux-x64.deb"
+
+      - name: Build AppImage
+        run: |
+          set -e
+          APPDIR=AppDir
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib"
+          cp -r publish/linux-x64/* "$APPDIR/usr/bin/"
+          chmod +x "$APPDIR/usr/bin/pdfstudio"
+
+          # Bundle libicu/libssl so the AppImage doesn't depend on the host distro
+          # having a compatible major version (unlike the .deb, there's no Depends
+          # to pull the right one in). AppRun puts usr/lib on LD_LIBRARY_PATH.
+          for lib in libicudata libicuuc libicui18n libssl libcrypto; do
+            path=$(ldconfig -p | awk -v n="$lib" '{split($1,a,".so"); if (a[1]==n) print $NF}' | sort -V | tail -n1)
+            if [ -n "$path" ]; then
+              cp -L "$path" "$APPDIR/usr/lib/"
+            fi
+          done
+
+          cp Packaging/linux/appimage/AppRun "$APPDIR/AppRun"
+          chmod +x "$APPDIR/AppRun"
+          cp Packaging/linux/pdfstudio.desktop "$APPDIR/pdfstudio.desktop"
+          cp Icons/android-chrome-512x512.png "$APPDIR/pdfstudio.png"
+
+          # appimagetool moved out of AppImageKit into its own repo with real versioned
+          # releases; AppImageKit's own "continuous" release is now literally named
+          # "obsolete" upstream. Pin a version and verify its published checksum rather
+          # than trusting a floating tag.
+          APPIMAGETOOL_VERSION=1.9.1
+          APPIMAGETOOL_SHA256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  appimagetool" | sha256sum -c -
+          chmod +x appimagetool
+
+          mkdir -p dist
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$APPDIR" "dist/PDFStudio-${VERSION}-linux-x64.AppImage"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-x64
+          if-no-files-found: error
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+
+  macos:
+    needs: verify-tag-on-main
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest # Apple Silicon runner (currently macOS 15; matches macos-15-intel below)
+            rid: osx-arm64
+            target: macos-arm64
+          - os: macos-15-intel # GitHub retired macos-13; macos-26-intel now also exists but 15 isn't deprecated yet
+            rid: osx-x64
+            target: macos-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Compute version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Publish self-contained ${{ matrix.rid }}
+        run: |
+          dotnet publish PDFStudio.csproj -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:Version=${VERSION} -o publish/${{ matrix.rid }}
+
+      - name: Build .app bundle
+        run: |
+          set -e
+          APP="dist/PDFStudio.app"
+          rm -rf dist
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+          cp -r publish/${{ matrix.rid }}/* "$APP/Contents/MacOS/"
+          chmod +x "$APP/Contents/MacOS/pdfstudio"
+
+          sed "s/__VERSION__/${VERSION}/g" Packaging/macos/Info.plist.template > "$APP/Contents/Info.plist"
+
+          # Build the .icns from the largest source PNG at build time (no binary icns
+          # committed to the repo); sips/iconutil are stock on macOS runners.
+          ICONSET=$(mktemp -d)/pdfstudio.iconset
+          mkdir -p "$ICONSET"
+          for size in 16 32 128 256 512; do
+            sips -z $size $size Icons/android-chrome-512x512.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+            double=$((size * 2))
+            sips -z $double $double Icons/android-chrome-512x512.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/pdfstudio.icns"
+
+      - name: Ad-hoc codesign
+        run: |
+          set -e
+          # Apple Silicon refuses to run ANY unsigned Mach-O code, not just unnotarized code —
+          # without at least an ad-hoc signature (identity "-"), the arm64 build is killed by
+          # the kernel on launch. This is free and needs no Apple Developer account; it is NOT
+          # Developer ID signing or notarization, which we're deliberately skipping. Gatekeeper
+          # still shows the "unidentified developer" prompt (right-click > Open) for both
+          # architectures — --deep walks the self-contained publish output's loose .dylibs,
+          # which a top-level-only signature would not cover.
+          codesign --force --deep --sign - "dist/PDFStudio.app"
+
+      - name: Build .dmg
+        run: |
+          set -e
+          DMGROOT=dmgroot
+          rm -rf "$DMGROOT"
+          mkdir -p "$DMGROOT"
+          cp -R dist/PDFStudio.app "$DMGROOT/"
+          ln -s /Applications "$DMGROOT/Applications"
+
+          mkdir -p dist-final
+          hdiutil create -volname PDFStudio -srcfolder "$DMGROOT" -ov -format UDZO \
+            "dist-final/PDFStudio-${VERSION}-${{ matrix.target }}.dmg"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          if-no-files-found: error
+          path: dist-final/*.dmg
+
+  release:
+    needs: [verify-tag-on-main, windows, linux, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # only this job creates the release / uploads assets
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

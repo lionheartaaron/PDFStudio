@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.MetadataDialog"
+        Title="Document Metadata"
+        Width="500" MaxHeight="720" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="Document Metadata" FontSize="18" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,12"
+                   Text="Stored in the document's YAML frontmatter and written into the exported PDF's properties." />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Save" Classes="accent" Click="OnSave" MinWidth="110" />
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="label" Text="Title" />
+                <TextBox x:Name="TitleBox" PlaceholderText="Document title" />
+                <TextBlock Classes="label" Text="Author" />
+                <TextBox x:Name="AuthorBox" PlaceholderText="Author" />
+                <TextBlock Classes="label" Text="Subject" />
+                <TextBox x:Name="SubjectBox" PlaceholderText="Subject" />
+                <TextBlock Classes="label" Text="Keywords" />
+                <TextBox x:Name="KeywordsBox" PlaceholderText="comma, separated, keywords" />
+                <TextBlock Classes="label" Text="Creator" />
+                <TextBox x:Name="CreatorBox" PlaceholderText="PDFStudio" />
+
+                <TextBlock Classes="section" Text="Custom fields" Margin="0,12,0,4" />
+                <TextBlock Classes="hint" Margin="0,0,0,6"
+                           Text="Extra key/value pairs written to the PDF's document information dictionary." />
+                <ItemsControl x:Name="CustomList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,1.4*,Auto" ColumnSpacing="6" Margin="0,0,0,5">
+                                <TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay}" PlaceholderText="Key" />
+                                <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                <Button Grid.Column="2" Content="✕" Click="OnRemoveCustom"
+                                        ToolTip.Tip="Remove this field" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="+ Add field" Click="OnAddCustom" HorizontalAlignment="Left" Margin="0,2,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

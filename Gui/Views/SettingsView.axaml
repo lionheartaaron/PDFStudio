@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             x:Class="PdfStudio.Gui.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+        <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="Appearance" />
+                    <TextBlock Classes="label" Text="Theme" />
+                    <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" Width="200" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="Author" />
+                    <CheckBox Content="Re-render the preview automatically as I type" IsChecked="{Binding AutoPreview, Mode=TwoWay}" />
+                    <TextBlock Classes="label" Text="Idle delay before re-rendering" />
+                    <Grid ColumnDefinitions="*,Auto" Width="360" HorizontalAlignment="Left">
+                        <Slider Grid.Column="0" Minimum="0.5" Maximum="10" Value="{Binding PreviewDebounceSeconds, Mode=TwoWay}" />
+                        <TextBlock Grid.Column="1" Text="{Binding PreviewDebounceSeconds, StringFormat='{}{0:0.0} s'}"
+                                   VerticalAlignment="Center" Width="48" TextAlignment="Right" />
+                    </Grid>
+                    <CheckBox Content="Show the YAML frontmatter block in the editor" Margin="0,8,0,0"
+                              IsChecked="{Binding ShowFrontmatterInEditor, Mode=TwoWay}" />
+                    <TextBlock Classes="hint"
+                               Text="Off by default — header/footer and metadata are edited through the Document menu. Turn on to view and hand-edit the raw --- block." />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="Export defaults" />
+                    <TextBlock Classes="label" Text="Default author (stamped into new documents)" />
+                    <TextBox Text="{Binding DefaultAuthor, Mode=TwoWay}" Width="360" HorizontalAlignment="Left" />
+                    <TextBlock Classes="label" Text="Default image page size" />
+                    <ComboBox ItemsSource="{Binding PageSizes}" SelectedItem="{Binding DefaultImagePageSize, Mode=TwoWay}" Width="200" HorizontalAlignment="Left" />
+                    <TextBlock Classes="label" Text="Default output folder" />
+                    <Grid ColumnDefinitions="*,Auto,Auto" Width="520" HorizontalAlignment="Left">
+                        <TextBox Grid.Column="0" Text="{Binding DefaultOutputFolder, Mode=TwoWay}" PlaceholderText="ask each time" />
+                        <Button Grid.Column="1" Content="Browse…" Margin="6,0,0,0" Command="{Binding BrowseOutputCommand}" />
+                        <Button Grid.Column="2" Content="Clear" Margin="6,0,0,0" Command="{Binding ClearOutputCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="Markdown rendering (Chromium)" />
+                    <TextBlock Classes="hint" Text="{Binding ChromiumStatus}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                        <Button Content="Download Chromium now" Command="{Binding EnsureChromiumCommand}" />
+                        <ProgressBar IsIndeterminate="True" Width="120" Height="4" VerticalAlignment="Center" IsVisible="{Binding IsBusy}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="section" Text="About" />
+                    <TextBlock Text="{Binding Version}" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="A toolkit for PDFs — author, compose, convert, organize and secure. Also a full command-line tool: run pdfstudio --help." />
+                    <TextBlock Classes="label" Text="Settings file" />
+                    <SelectableTextBlock Text="{Binding ConfigLocation}" Classes="hint" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

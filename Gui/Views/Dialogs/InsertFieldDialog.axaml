@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.InsertFieldDialog"
+        Title="Insert Form Field"
+        Width="560" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock x:Name="Heading" Text="Insert Form Field" FontSize="18" FontWeight="Bold" />
+        <TextBlock Classes="hint" TextWrapping="Wrap"
+                   Text="The field is placed where your cursor is and flows with the text. It becomes a real, fillable field in the exported PDF." />
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="FIELD" />
+
+                <TextBlock Classes="label" Text="Type" />
+                <ComboBox x:Name="KindBox" HorizontalAlignment="Stretch" SelectedIndex="0"
+                          SelectionChanged="OnKindChanged">
+                    <ComboBoxItem Content="Text — a single line" />
+                    <ComboBoxItem Content="Text area — several lines" />
+                    <ComboBoxItem Content="Checkbox" />
+                    <ComboBoxItem Content="Dropdown" />
+                    <ComboBoxItem Content="Signature block" />
+                </ComboBox>
+
+                <TextBlock Classes="label" Text="Name" Margin="0,4,0,0" />
+                <TextBox x:Name="NameBox" PlaceholderText="full_name" />
+                <TextBlock Classes="hint"
+                           Text="How the field is identified when the form is filled in. Letters, numbers, _ . and - only." />
+
+                <StackPanel x:Name="OptionsPanel" Spacing="4" Margin="0,4,0,0" IsVisible="False">
+                    <TextBlock Classes="label" Text="Choices" />
+                    <TextBox x:Name="OptionsBox" AcceptsReturn="True" Height="76"
+                             PlaceholderText="One per line&#x0a;Basic&#x0a;Pro&#x0a;Premium" />
+                </StackPanel>
+
+                <StackPanel x:Name="ValuePanel" Spacing="4" Margin="0,4,0,0">
+                    <TextBlock Classes="label" Text="Pre-filled value (optional)" />
+                    <TextBox x:Name="ValueBox" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="SIZE &amp; BEHAVIOUR" />
+
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Classes="label" Text="Width" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" x:Name="WidthBox" />
+                    <TextBlock Grid.Column="2" Classes="label" Text="Height" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="3" x:Name="HeightBox" />
+                </Grid>
+
+                <StackPanel x:Name="FlagsPanel" Orientation="Horizontal" Spacing="16">
+                    <CheckBox x:Name="RequiredBox" Content="Required" />
+                    <CheckBox x:Name="ReadOnlyBox" Content="Read-only" />
+                    <CheckBox x:Name="CheckedBox" Content="Ticked by default" IsVisible="False" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- What actually lands in the document, so the syntax is learnable rather than hidden. -->
+        <Border Classes="card">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="section" Text="INSERTS" />
+                <SelectableTextBlock x:Name="MarkerPreview"
+                                     FontFamily="Cascadia Code,Consolas,monospace" FontSize="12"
+                                     TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="Problem" Classes="hint" Foreground="{DynamicResource ErrorBrush}"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Insert" Classes="accent" Click="OnInsert" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

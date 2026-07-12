@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.NewDocumentDialog"
+        Title="New Document"
+        Width="760" Height="640"
+        CanResize="True" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="New Document" FontSize="18" FontWeight="Bold" />
+        <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,2,0,12"
+                   Text="Pick a template to start from and the visual style to render it with. You can change the style later from the Document menu." />
+
+        <!-- Search -->
+        <TextBox DockPanel.Dock="Top" x:Name="SearchBox" Margin="0,0,0,12"
+                 PlaceholderText="Search templates…" TextChanged="OnSearchChanged" />
+
+        <!-- Bottom action row: style picker + Create/Cancel -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,220,*,Auto,Auto" Margin="0,14,0,0">
+            <TextBlock Grid.Column="0" Text="Style" Classes="label" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <ComboBox Grid.Column="1" x:Name="StyleBox" HorizontalAlignment="Stretch" />
+            <Button Grid.Column="3" Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Grid.Column="4" x:Name="CreateButton" Content="Create" Classes="accent"
+                    Click="OnCreate" MinWidth="110" Margin="10,0,0,0" />
+        </Grid>
+
+        <!-- Template gallery -->
+        <ListBox x:Name="Gallery" Background="Transparent" Padding="0"
+                 SelectionChanged="OnTemplateChanged" DoubleTapped="OnCreate"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,10,10" />
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="ListBoxItem:selected Border#TemplateCard">
+                    <Setter Property="BorderBrush" Value="#2d6a9f" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </Style>
+            </ListBox.Styles>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="TemplateCard" Classes="card" Padding="14" Width="216" Height="128">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Row="0" Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="1" Text="{Binding Description}" Classes="hint"
+                                       TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Grid.Row="2" Text="{Binding Category}" Classes="hint"
+                                       FontSize="11" Opacity="0.75" Margin="0,4,0,0" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

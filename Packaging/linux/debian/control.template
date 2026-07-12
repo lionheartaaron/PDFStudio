@@ -1,0 +1,14 @@
+Package: pdfstudio
+Version: __VERSION__
+Section: utils
+Priority: optional
+Architecture: __ARCH__
+Depends: libc6, libgcc-s1 | libgcc1, libstdc++6, zlib1g, ca-certificates, libgssapi-krb5-2, libssl3t64 | libssl3 | libssl1.1, libicu76 | libicu74 | libicu72 | libicu71 | libicu70 | libicu69 | libicu68 | libicu67 | libicu66 | libicu63 | libicu60
+Maintainer: Aaron Lionheart <aaron@lionheart.company>
+Homepage: https://aaronlionheart.com
+Description: A beautiful toolkit for PDFs
+ PDFStudio edits, combines, secures, signs, and authors PDFs: convert, merge,
+ split, extract, rotate, reorder, edit metadata, encrypt/decrypt, watermark,
+ N-up, and inspect, as a command-line tool and desktop app. Free and
+ MIT-licensed; nothing metered, nothing watermarked, and no file ever leaves
+ your machine to do it.

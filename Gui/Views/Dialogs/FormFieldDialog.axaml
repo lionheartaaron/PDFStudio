@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.FormFieldDialog"
+        Title="Form Field"
+        Width="480" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock Text="Form Field" FontSize="18" FontWeight="Bold" />
+
+        <TextBlock Classes="label" Text="Type" />
+        <ComboBox x:Name="KindBox" HorizontalAlignment="Stretch" SelectionChanged="OnKindChanged" />
+
+        <TextBlock Classes="label" Text="Name" Margin="0,4,0,0" />
+        <TextBox x:Name="NameBox" />
+        <TextBlock Classes="hint" Text="The name the value is stored under. Must be unique." />
+
+        <StackPanel x:Name="OptionsPanel" Spacing="6" Margin="0,4,0,0" IsVisible="False">
+            <TextBlock Classes="label" Text="Options (one per line)" />
+            <TextBox x:Name="OptionsBox" AcceptsReturn="True" Height="90"
+                     PlaceholderText="Standard&#x0a;Premium&#x0a;Lifetime" />
+        </StackPanel>
+
+        <StackPanel x:Name="DefaultPanel" Spacing="6" Margin="0,4,0,0">
+            <TextBlock Classes="label" Text="Default value (optional)" />
+            <TextBox x:Name="DefaultBox" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0">
+            <CheckBox x:Name="RequiredBox" Content="Required" />
+            <CheckBox x:Name="ReadOnlyBox" Content="Read-only" />
+            <CheckBox x:Name="MultilineBox" Content="Multi-line" />
+        </StackPanel>
+
+        <TextBlock x:Name="Problem" Classes="hint" Foreground="{DynamicResource ErrorBrush}"
+                   IsVisible="False" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Add field" Classes="accent" Click="OnAdd" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.StyleEditorDialog"
+        Title="Custom Style"
+        Width="680" Height="640"
+        CanResize="True" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="Custom Style" FontSize="18" FontWeight="Bold" />
+        <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,2,0,12"
+                   Text="Start from an existing style, pick a body font, and adjust the palette. Saved styles appear in the style picker and can be selected by any document." />
+
+        <!-- Buttons pinned to the bottom -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock x:Name="ErrorText" Grid.Column="0" Classes="hint" VerticalAlignment="Center"
+                       Foreground="#C0392B" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Grid.Column="2" Content="Save style" Classes="accent" Click="OnSave" MinWidth="120" Margin="10,0,0,0" />
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="Name" />
+                                <TextBox x:Name="NameBox" PlaceholderText="My Style" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="label" Text="Base font size (pt)" />
+                                <NumericUpDown x:Name="SizeBox" Minimum="6" Maximum="16" Increment="0.5"
+                                               FormatString="0.0" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="Start from" />
+                                <ComboBox x:Name="BaseBox" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnBaseChanged" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="label" Text="Body font" />
+                                <ComboBox x:Name="BodyFontBox" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="section" Text="Colors" />
+                        <TextBlock Classes="hint" Text="Hex values, e.g. #2d6a9f." />
+                        <WrapPanel x:Name="ColorFields" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

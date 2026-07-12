@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows MSI for PDFStudio, built with WiX Toolset v7 (`wix build`).
+
+  Expects these preprocessor variables from the command line (see
+  .github/workflows/release.yml or Packaging/windows/build-local.ps1):
+    ProductVersion  - four-part numeric version, e.g. 1.2.0.0
+    PublishDir      - path to a self-contained `dotnet publish -r win-x64` output folder
+    RepoRoot        - path to the repo root (for the app icon)
+
+  UpgradeCode below must NEVER change across releases — it's how Windows Installer
+  recognizes future versions as upgrades of this same product instead of a separate install.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="PDFStudio"
+           Manufacturer="Aaron Lionheart"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="4863346f-4a07-4fc3-b87a-a0c08918f20e"
+           Language="1033"
+           Compressed="yes"
+           Scope="perMachine">
+
+    <SummaryInformation Description="PDFStudio Installer" Keywords="Installer,PDF" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PDFStudio is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.RepoRoot)\Icons\favicon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://aaronlionheart.com" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/lionheartaaron/PDFStudio" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="PDFStudio" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramMenuFolder" Name="PDFStudio" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="PDFStudio" Level="1">
+      <ComponentGroupRef Id="PublishedFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+  </Package>
+
+  <!-- One Component per file under the publish output, auto-harvested (no heat.exe needed). -->
+  <Fragment>
+    <ComponentGroup Id="PublishedFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="AppProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="da50e9c7-625d-4b81-a84c-79b495a29b87">
+        <Shortcut Id="StartMenuShortcutEntry"
+                  Name="PDFStudio"
+                  Description="PDFStudio - a PDF toolkit"
+                  Target="[INSTALLFOLDER]pdfstudio.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveAppProgramMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\PDFStudio" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

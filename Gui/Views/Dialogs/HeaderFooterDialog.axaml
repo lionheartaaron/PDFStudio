@@ -1,0 +1,86 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.HeaderFooterDialog"
+        Title="Header &amp; Footer"
+        Width="680" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock Text="Header &amp; Footer" FontSize="18" FontWeight="Bold" />
+        <TextBlock Classes="hint"
+                   Text="The running header and footer printed in every page's top and bottom margin. Each has a left, center and right cell." />
+
+        <!-- Header -->
+        <Border Classes="card">
+            <StackPanel Spacing="4">
+                <CheckBox x:Name="HeaderShow" Content="Show header" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8"
+                      IsEnabled="{Binding #HeaderShow.IsChecked}">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="label" Text="Left" />
+                        <TextBox x:Name="HeaderLeft" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="label" Text="Center" />
+                        <TextBox x:Name="HeaderCenter" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Classes="label" Text="Right" />
+                        <TextBox x:Name="HeaderRight" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border Classes="card">
+            <StackPanel Spacing="4">
+                <CheckBox x:Name="FooterShow" Content="Show footer" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8"
+                      IsEnabled="{Binding #FooterShow.IsChecked}">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="label" Text="Left" />
+                        <TextBox x:Name="FooterLeft" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="label" Text="Center" />
+                        <TextBox x:Name="FooterCenter" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Classes="label" Text="Right" />
+                        <TextBox x:Name="FooterRight" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- First-page option -->
+        <CheckBox x:Name="HideFirstPage"
+                  Content="Don't show the header &amp; footer on the first page" />
+
+        <!-- Token legend -->
+        <Border Classes="card" Padding="12">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="section" Text="Tokens" Margin="0,0,0,2" />
+                <TextBlock Classes="hint">
+                    <Run Text="{}{title}" FontWeight="SemiBold" /> document title ·
+                    <Run Text="{}{author}" FontWeight="SemiBold" /> author ·
+                    <Run Text="{}{date}" FontWeight="SemiBold" /> generated date ·
+                    <Run Text="{}{time}" FontWeight="SemiBold" /> generated time
+                </TextBlock>
+                <TextBlock Classes="hint">
+                    <Run Text="{}{page}" FontWeight="SemiBold" /> current page ·
+                    <Run Text="{}{pages}" FontWeight="SemiBold" /> total pages
+                </TextBlock>
+                <TextBlock Classes="hint" Text="Type a token into any cell; it's replaced when the PDF is generated." />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Save" Classes="accent" Click="OnSave" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

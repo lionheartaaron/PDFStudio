@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+        xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+        x:Class="PdfStudio.Gui.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Width="1240" Height="820" MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBrush}"
+        DragDrop.AllowDrop="True"
+        Icon="avares://pdfstudio/Icons/favicon.ico"
+        Title="{Binding Author.WindowTitle}">
+
+    <DockPanel>
+        <!-- No separate title bar: the tab strip below doubles as it (brand lives in
+             the OS window title; the "Created by" credit shares the tab row — see
+             the TabControl template in App.axaml). -->
+        <TabControl Padding="0" SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconAuthor}" />
+                        <TextBlock Text="Author" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:AuthorView DataContext="{Binding Author}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconComposer}" />
+                        <TextBlock Text="Composer" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:ComposerView DataContext="{Binding Composer}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconConverter}" />
+                        <TextBlock Text="Converter" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:ConverterView DataContext="{Binding Converter}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconOrganize}" />
+                        <TextBlock Text="Organize" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:OrganizeView DataContext="{Binding Organize}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconSecure}" />
+                        <TextBlock Text="Secure" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:SecureView DataContext="{Binding Secure}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconSign}" />
+                        <TextBlock Text="Sign &amp; Fill" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:SignView DataContext="{Binding Sign}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="tabicon" Data="{StaticResource IconSettings}" />
+                        <TextBlock Text="Settings" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:SettingsView DataContext="{Binding Settings}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

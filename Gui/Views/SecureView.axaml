@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             xmlns:views="clr-namespace:PdfStudio.Gui.Views"
+             x:Class="PdfStudio.Gui.Views.SecureView"
+             x:DataType="vm:SecureViewModel">
+
+    <DockPanel Margin="12">
+
+        <views:StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+
+        <!-- Open bar -->
+        <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Button Grid.Column="0" Content="Open PDF…" Command="{Binding OpenCommand}" />
+                <TextBlock Grid.Column="1" Text="{Binding FileLabel}" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="12,0,0,0" />
+                <TextBlock Grid.Column="2" Classes="label" Text="Password" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Grid.Column="3" Width="150" Text="{Binding OpenPassword, Mode=TwoWay}" PasswordChar="●" PlaceholderText="if encrypted" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto,*">
+
+            <!-- ═══ Inspect ═══ -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Classes="section" Text="Document info" />
+                <Border Classes="card" Padding="12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <SelectableTextBlock Text="{Binding InfoText}"
+                                             FontFamily="Cascadia Code,Consolas,monospace" FontSize="12.5" />
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ═══ Metadata & Security ═══ -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Edit metadata" />
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecureFormLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="Title" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Title, Mode=TwoWay}" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Author" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Author, Mode=TwoWay}" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Subject" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Subject, Mode=TwoWay}" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="Keywords" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Keywords, Mode=TwoWay}" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="Creator" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Creator, Mode=TwoWay}" />
+                            </Grid>
+                            <Button Content="Save with metadata…" Classes="accent" HorizontalAlignment="Right"
+                                    Margin="0,10,0,0" Command="{Binding SaveMetadataCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Encrypt / decrypt" />
+                            <Grid RowDefinitions="Auto,Auto">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecureFormLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="User password (to open)" VerticalAlignment="Center" Margin="0,0,10,6" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding UserPassword, Mode=TwoWay}" PasswordChar="●" Margin="0,0,0,6" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="Owner password (full rights)" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OwnerPassword, Mode=TwoWay}" PasswordChar="●" />
+                            </Grid>
+                            <CheckBox Content="AES-256 (else AES-128)" IsChecked="{Binding Aes256, Mode=TwoWay}" Margin="0,10,0,2" />
+                            <TextBlock Classes="label" Text="Deny to readers" />
+                            <WrapPanel>
+                                <CheckBox Content="Print" IsChecked="{Binding DenyPrint, Mode=TwoWay}" Margin="0,0,12,0" />
+                                <CheckBox Content="Copy" IsChecked="{Binding DenyCopy, Mode=TwoWay}" Margin="0,0,12,0" />
+                                <CheckBox Content="Modify" IsChecked="{Binding DenyModify, Mode=TwoWay}" Margin="0,0,12,0" />
+                                <CheckBox Content="Annotate" IsChecked="{Binding DenyAnnotate, Mode=TwoWay}" />
+                            </WrapPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                <Button Content="Unlock…" Command="{Binding UnlockCommand}" />
+                                <Button Content="Protect…" Classes="accent" Command="{Binding ProtectCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

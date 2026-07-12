@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.TableDialog"
+        Title="Insert Table"
+        Width="440" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Insert Table" FontSize="18" FontWeight="Bold" />
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+                <TextBlock Text="Columns" Classes="label" />
+                <NumericUpDown x:Name="ColumnsBox" Value="3" Minimum="1" Maximum="12" Increment="1" FormatString="0" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="1">
+                <TextBlock Text="Body rows" Classes="label" />
+                <NumericUpDown x:Name="RowsBox" Value="3" Minimum="1" Maximum="50" Increment="1" FormatString="0" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel>
+            <TextBlock Text="Column alignment" Classes="label" />
+            <ComboBox x:Name="AlignBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+                <ComboBoxItem>Left</ComboBoxItem>
+                <ComboBoxItem>Center</ComboBoxItem>
+                <ComboBoxItem>Right</ComboBoxItem>
+            </ComboBox>
+        </StackPanel>
+
+        <CheckBox x:Name="HeaderBox" Content="Include header row" IsChecked="True" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Insert" Classes="accent" Click="OnInsert" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

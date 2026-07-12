@@ -1,0 +1,6 @@
+#!/bin/sh
+HERE="$(dirname "$(readlink -f "${0}")")"
+# usr/lib carries a bundled libicu/libssl (see release.yml) so PDFStudio doesn't depend on
+# whatever ICU/OpenSSL majors happen to be installed on the host distro.
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$HERE/usr/bin/pdfstudio" "$@"

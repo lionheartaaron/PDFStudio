@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PdfStudio.Gui.ViewModels"
+             x:Class="PdfStudio.Gui.Views.StatusBar"
+             x:DataType="vm:TabViewModelBase">
+
+    <!-- Shared status line for every tab. Inherits the tab's view model as its DataContext,
+         so it reads IsBusy / Status / StatusGlyph and the success/error flags directly. -->
+    <Border Classes="statusbar"
+            Classes.success="{Binding StatusIsSuccess}"
+            Classes.error="{Binding StatusIsError}">
+        <DockPanel>
+            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="110" Height="4"
+                         Margin="0,0,10,0" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Left" Classes="statusglyph"
+                       Classes.success="{Binding StatusIsSuccess}"
+                       Classes.error="{Binding StatusIsError}"
+                       Text="{Binding StatusGlyph}" IsVisible="{Binding HasStatus}" />
+            <TextBlock Classes="status"
+                       Classes.success="{Binding StatusIsSuccess}"
+                       Classes.error="{Binding StatusIsError}"
+                       Text="{Binding Status}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </Border>
+</UserControl>

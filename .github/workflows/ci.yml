@@ -1,0 +1,80 @@
+name: CI
+
+# Runs the full test suite on every push and pull request, and publishes the
+# results as a GitHub check run (pass/fail per test, annotations on failures).
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true # a superseded push/PR shouldn't burn runner time on a stale commit
+
+permissions:
+  contents: read # default for every job; the test job adds checks: write to publish results
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    # All three platforms PDFStudio ships for: PdfFontResolver (see Pdf/PdfFontResolver.cs)
+    # resolves fonts itself — installed fonts via SkiaSharp where the machine has them, one of
+    # the app's own bundled TTFs otherwise — instead of PdfSharp's Windows-only GDI hook, so the
+    # watermark/sign/form-flatten tests no longer need real Windows fonts to pass. Chromium-
+    # dependent tests (Conversion/, ConvertCommandTests) self-skip via
+    # PdfExporter.IsBrowserInstalled() since this job doesn't fetch a browser, so they don't need
+    # a platform-matched Chromium on any of the three either.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+          cache-dependency-path: |
+            PDFStudio.csproj
+            Tests/PDFStudioTests.csproj
+
+      - name: Restore
+        run: dotnet restore Tests/PDFStudioTests.csproj
+
+      - name: Build
+        run: dotnet build Tests/PDFStudioTests.csproj -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test Tests/PDFStudioTests.csproj -c Release --no-build
+          --logger "trx;LogFileName=test-results-${{ matrix.os }}.trx"
+          --results-directory TestResults
+
+      - name: Publish test results
+        uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: Test Results (${{ matrix.os }})
+          path: TestResults/*.trx
+          reporter: dotnet-trx
+          list-suites: all
+          list-tests: failed
+          fail-on-error: true
+
+      - name: Upload test results (trx)
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-trx-${{ matrix.os }}
+          path: TestResults/*.trx
+          if-no-files-found: error

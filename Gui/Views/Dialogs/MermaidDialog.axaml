@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfStudio.Gui.Views.Dialogs.MermaidDialog"
+        Title="Insert Mermaid Diagram"
+        Width="680" Height="520"
+        MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+    <DockPanel Margin="20">
+
+        <TextBlock DockPanel.Dock="Top" Text="Insert Mermaid Diagram"
+                   FontSize="18" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,14"
+                   Text="Pick a diagram type to load a starter template, then tailor the definition below." />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancel" Click="OnCancel" MinWidth="90" />
+            <Button Content="Insert diagram" Classes="accent" Click="OnInsert" MinWidth="140" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="14">
+            <Border Grid.Column="0" Classes="card" Padding="4">
+                <ListBox x:Name="TypeList" Classes="rows" SelectionChanged="OnTypeChanged"
+                         Background="Transparent" BorderThickness="0" />
+            </Border>
+
+            <Border Grid.Column="1" Classes="card" Padding="2">
+                <TextBox x:Name="Source"
+                         AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                         FontFamily="Cascadia Code,Consolas,Menlo,monospace" FontSize="13"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         BorderThickness="0" Background="Transparent" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
